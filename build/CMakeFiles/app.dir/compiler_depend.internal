@@ -3,6 +3,7 @@
 
 CMakeFiles/app.dir/src/main.cpp.o
  /home/tyrel/Desktop/learningOpenGL/src/main.cpp
+ /home/tyrel/Desktop/learningOpenGL/include/Shader.h
  /usr/include/GL/gl.h
  /usr/include/GL/glew.h
  /usr/include/GL/glu.h

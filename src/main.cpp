@@ -4,6 +4,6 @@
 #include <iostream>
 
 int main() {
-  std::cout << add_numbers_custom(5, 3) << std::endl;
+  std::cout << add_numbers_custom(5, 4) << std::endl;
   return 0;
 }
