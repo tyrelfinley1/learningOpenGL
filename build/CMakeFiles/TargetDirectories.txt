@@ -1,0 +1,3 @@
+/home/tyrel/Desktop/learningOpenGL/build/CMakeFiles/app.dir
+/home/tyrel/Desktop/learningOpenGL/build/CMakeFiles/edit_cache.dir
+/home/tyrel/Desktop/learningOpenGL/build/CMakeFiles/rebuild_cache.dir

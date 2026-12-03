@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/tyrel/Desktop/learningOpenGL/build",
+  "command": "/usr/bin/c++  -I/home/tyrel/Desktop/learningOpenGL/include -std=gnu++17 -o CMakeFiles/app.dir/src/main.cpp.o -c /home/tyrel/Desktop/learningOpenGL/src/main.cpp",
+  "file": "/home/tyrel/Desktop/learningOpenGL/src/main.cpp",
+  "output": "CMakeFiles/app.dir/src/main.cpp.o"
+}
+]
