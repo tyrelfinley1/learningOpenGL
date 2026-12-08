@@ -2,11 +2,28 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <ostream>
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void process_input(GLFWwindow *window);
 void setup_glfw();
 int verify_setup(GLFWwindow *window);
+
+const char *vertexShaderSource =
+    "#version 330 core\n"
+    "layout (location = 0) in vec3 aPos;\n"
+    "void main()\n"
+    "{\n"
+    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    "}\0";
+
+const char *fragmentShaderSource =
+    "#version 330 core\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+    "}\n\0";
 
 int main() {
   setup_glfw();
@@ -21,6 +38,61 @@ int main() {
       0.5f,  -0.5f, 0.0f, // bottom right
       0.0f,  0.5f,  0.0f  // middle
   };
+
+  unsigned int VBO; // storage for the ID of the VBO we want to create
+  glGenBuffers(1,
+               &VBO); // creates the VBO and stores the ID at the given variable
+  glBindBuffer(GL_ARRAY_BUFFER, VBO); // Binds our newly created buffer to the
+                                      // buffer type of GL_ARRAY_BUFFER
+  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
+               GL_STATIC_DRAW); // copies the data into the buffer specified. In
+                                // this case our vertex data into the buffer
+                                // bound to GL_ARRAY_BUFFER
+
+  unsigned int vertex_shader;
+  vertex_shader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertex_shader, 1, &vertexShaderSource, NULL);
+  glCompileShader(vertex_shader);
+
+  unsigned int fragment_shader;
+  fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragment_shader, 1, &fragmentShaderSource, NULL);
+  glCompileShader(fragment_shader);
+
+  int success;
+  char info_log[512];
+
+  glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &success);
+  if (!success) {
+    glGetShaderInfoLog(vertex_shader, 512, NULL, info_log);
+    std::cout << "Error vertex shader failed to compile\n"
+              << info_log << std::endl;
+  }
+
+  glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &success);
+  if (!success) {
+    glGetShaderInfoLog(fragment_shader, 512, NULL, info_log);
+    std::cout << "Error fragment shader failed to compile\n"
+              << info_log << std::endl;
+  }
+
+  unsigned int shader_program;
+  shader_program = glCreateProgram();
+
+  glAttachShader(shader_program, vertex_shader);
+  glAttachShader(shader_program, fragment_shader);
+  glLinkProgram(shader_program);
+
+  glGetProgramiv(shader_program, GL_LINK_STATUS, &success);
+  if (!success) {
+    glGetProgramInfoLog(shader_program, 512, NULL, info_log);
+    std::cout << "Error linking shader program\n" << info_log << std::endl;
+  }
+
+  glUseProgram(shader_program);
+
+  glDeleteShader(vertex_shader);
+  glDeleteShader(fragment_shader);
 
   while (!glfwWindowShouldClose(window)) {
     process_input(window);
