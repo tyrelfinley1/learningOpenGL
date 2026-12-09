@@ -33,22 +33,6 @@ int main() {
     return -1;
   }
 
-  float vertices[] = {
-      -0.5f, -0.5f, 0.0f, // bottom left
-      0.5f,  -0.5f, 0.0f, // bottom right
-      0.0f,  0.5f,  0.0f  // middle
-  };
-
-  unsigned int VBO; // storage for the ID of the VBO we want to create
-  glGenBuffers(1,
-               &VBO); // creates the VBO and stores the ID at the given variable
-  glBindBuffer(GL_ARRAY_BUFFER, VBO); // Binds our newly created buffer to the
-                                      // buffer type of GL_ARRAY_BUFFER
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
-               GL_STATIC_DRAW); // copies the data into the buffer specified. In
-                                // this case our vertex data into the buffer
-                                // bound to GL_ARRAY_BUFFER
-
   unsigned int vertex_shader;
   vertex_shader = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vertex_shader, 1, &vertexShaderSource, NULL);
@@ -93,12 +77,37 @@ int main() {
 
   glDeleteShader(vertex_shader);
   glDeleteShader(fragment_shader);
+  float vertices[] = {
+      -0.5f, -0.5f, 0.0f, // bottom left
+      0.5f,  -0.5f, 0.0f, // bottom right
+      0.0f,  0.5f,  0.0f  // middle
+  };
+
+  unsigned int VAO; // storage for the ID of the VAO we want to create
+  glGenVertexArrays(
+      1, &VAO); // Creates the VAO and stores the ID at the given variable
+
+  unsigned int VBO; // storage for the ID of the VBO we want to create
+  glGenBuffers(1,
+               &VBO); // creates the VBO and stores the ID at the given variable
+
+  glBindVertexArray(VAO);
+  glBindBuffer(GL_ARRAY_BUFFER, VBO); // Binds our newly created buffer to the
+  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
+               GL_STATIC_DRAW); // copies the data into the buffer specified. In
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+  glEnableVertexAttribArray(0);
 
   while (!glfwWindowShouldClose(window)) {
     process_input(window);
 
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClearColor(0.2f, 0.0f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+
+    glUseProgram(shader_program);
+    glBindVertexArray(VAO);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
