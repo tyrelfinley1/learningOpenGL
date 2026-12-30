@@ -81,12 +81,12 @@ clean: CMakeFiles/app.dir/clean
 CMakeFiles/app.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/tyrel/Desktop/learningOpenGL/build/CMakeFiles --progress-num=1,2 "Built target app"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/tyrel/Desktop/learningOpenGL/build/CMakeFiles --progress-num=1,2,3 "Built target app"
 .PHONY : CMakeFiles/app.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/app.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/tyrel/Desktop/learningOpenGL/build/CMakeFiles 2
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/tyrel/Desktop/learningOpenGL/build/CMakeFiles 3
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/app.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/tyrel/Desktop/learningOpenGL/build/CMakeFiles 0
 .PHONY : CMakeFiles/app.dir/rule
@@ -107,6 +107,7 @@ CMakeFiles/app.dir/clean:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	$(CMAKE_COMMAND) -P /home/tyrel/Desktop/learningOpenGL/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 
