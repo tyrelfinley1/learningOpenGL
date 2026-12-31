@@ -5,6 +5,7 @@
 #include <iostream>
 #include <ostream>
 #include <math.h>
+#include "stb_image.h"
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void process_input(GLFWwindow *window);
@@ -14,21 +15,38 @@ unsigned int createVBO(float vertices[], std::size_t size);
 unsigned int createEBO(unsigned int indices[], std::size_t size);
 
 int main() {
-   setup_glfw();
+  setup_glfw();
 
-   GLFWwindow *window = glfwCreateWindow(800, 600, "LearnOpenGL", NULL, NULL);
-   if (verify_setup(window) != 0) {
+  GLFWwindow *window = glfwCreateWindow(800, 600, "LearnOpenGL", NULL, NULL);
+  if (verify_setup(window) != 0) {
       return -1;
-   }
+  }
     
-   Shader newShader("../shaders/myVertex.vert", "../shaders/myFragment.frag");
+  Shader newShader("../shaders/myVertex.vert", "../shaders/myFragment.frag");
 
-   float vertices[] = {
-         0.0f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,
-         0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,
-        -0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f
-    };
+  unsigned int texture;
+  glGenTextures(1, &texture);
+  glBindTexture(GL_TEXTURE_2D, texture);
 
+  int width, height, nrChannels;
+  unsigned char *data = stbi_load("../textures/container.jpg", &width, &height, &nrChannels, 0);
+  
+  if(data){
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+  } else {
+    std::cout << "Failed to load texture" << std::endl;
+  }
+  
+  stbi_image_free(data);
+  glBindTexture(GL_TEXTURE_2D, 0);
+
+  float vertices[] = {
+  // -Position             -Color               -Texture
+      0.0f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,    0.5f, 1.0f,
+      0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,    1.0f, 0.0f,
+     -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,    0.0f, 1.0f
+  };
 
   unsigned int VAO; // storage for the ID of the VAO we want to create
   glGenVertexArrays(1, &VAO); // Creates the VAO and stores the ID at the given variable
@@ -36,11 +54,14 @@ int main() {
 
   unsigned int VBO = createVBO(vertices, sizeof(vertices));
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
 
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
   glEnableVertexAttribArray(1);
+
+  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+  glEnableVertexAttribArray(2);
 
   glBindVertexArray(0);
 
@@ -51,7 +72,8 @@ int main() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     newShader.use();
-
+ 
+    glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 

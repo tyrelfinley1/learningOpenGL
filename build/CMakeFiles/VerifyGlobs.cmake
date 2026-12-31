@@ -7,6 +7,7 @@ file(GLOB NEW_GLOB LIST_DIRECTORIES true "/home/tyrel/Desktop/learningOpenGL/src
 set(OLD_GLOB
   "/home/tyrel/Desktop/learningOpenGL/src/main.cpp"
   "/home/tyrel/Desktop/learningOpenGL/src/shader.cpp"
+  "/home/tyrel/Desktop/learningOpenGL/src/stb_image.cpp"
   )
 if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   message("-- GLOB mismatch!")
