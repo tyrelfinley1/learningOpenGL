@@ -1,6 +1,7 @@
 #include "shader.h"
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+#include <algorithm>
 #include <cstddef>
 #include <iostream>
 #include <ostream>
@@ -14,6 +15,10 @@ int verify_setup(GLFWwindow *window);
 unsigned int createVBO(float vertices[], std::size_t size);
 unsigned int createEBO(unsigned int indices[], std::size_t size);
 
+float deltaTime = 0.0f;
+float lastFrame = 0.0f;
+float mixValue = 0.2f;
+
 int main() {
   setup_glfw();
 
@@ -24,9 +29,9 @@ int main() {
     
   Shader newShader("../shaders/myVertex.vert", "../shaders/myFragment.frag");
 
-  unsigned int texture;
-  glGenTextures(1, &texture);
-  glBindTexture(GL_TEXTURE_2D, texture);
+  unsigned int texture1;
+  glGenTextures(1, &texture1);
+  glBindTexture(GL_TEXTURE_2D, texture1);
 
   int width, height, nrChannels;
   unsigned char *data = stbi_load("../textures/container.jpg", &width, &height, &nrChannels, 0);
@@ -41,11 +46,35 @@ int main() {
   stbi_image_free(data);
   glBindTexture(GL_TEXTURE_2D, 0);
 
+  unsigned int texture2;
+  glGenTextures(1, &texture2);
+  glBindTexture(GL_TEXTURE_2D, texture2);
+
+  stbi_set_flip_vertically_on_load(true);
+  data = stbi_load("../textures/awesomeface.png", &width, &height, &nrChannels, 0);
+  
+  if(data){
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+  } else { 
+    std::cout << "Failed to load texture" << std::endl;
+  }
+
+  stbi_image_free(data);
+  glBindTexture(GL_TEXTURE_2D, 0);
+
+
   float vertices[] = {
-  // -Position             -Color               -Texture
-      0.0f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,    0.5f, 1.0f,
-      0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,    1.0f, 0.0f,
-     -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,    0.0f, 1.0f
+  // -Position             -Color               -Texeure
+      0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,    2.0f, 2.0f, // top right
+      0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,    2.0f, 0.0f, // bottom right
+     -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,    0.0f, 0.0f, // botrom left
+     -0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,    0.0f, 2.0f  // top left
+  };
+
+  unsigned int indices[] = {
+    0, 1, 2,
+    0, 3, 2
   };
 
   unsigned int VAO; // storage for the ID of the VAO we want to create
@@ -53,6 +82,8 @@ int main() {
   glBindVertexArray(VAO);
 
   unsigned int VBO = createVBO(vertices, sizeof(vertices));
+
+  unsigned int EBO = createEBO(indices, sizeof(indices));
 
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
@@ -65,17 +96,35 @@ int main() {
 
   glBindVertexArray(0);
 
+  
+  newShader.use();
+  newShader.setInt("texture1", 0);
+  newShader.setInt("texture2", 1);
+  glUseProgram(0);
+
   while (!glfwWindowShouldClose(window)) {
+    float currentFrame = glfwGetTime();
+    deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
+
+    std::cout << mixValue << std::endl;
+
     process_input(window);
 
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     newShader.use();
- 
-    glBindTexture(GL_TEXTURE_2D, texture);
+
+    newShader.setFloat("mixValue", mixValue);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture1);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, texture2);
+
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -122,6 +171,7 @@ int verify_setup(GLFWwindow *window) {
   }
 
   glfwMakeContextCurrent(window);
+  glfwSwapInterval(1);
 
   glewExperimental = GL_TRUE;
   if (glewInit() != GLEW_OK) {
@@ -142,5 +192,12 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
 void process_input(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window, true);
+  }
+  if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+    mixValue = std::min(1.0f, mixValue + 1.0f * deltaTime);
+  }
+
+  if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+    mixValue = std::max(0.0f, mixValue - 1.0f * deltaTime);
   }
 }
